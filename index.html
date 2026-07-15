@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="./resources/ol.css">
+        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+        <link rel="stylesheet" href="./resources/qgis2web.css">
+        
+        <style>
+        /* 1. Kuingiza Font ya Kisasa ya Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        html, body {
+            background-color: #f4f7f6; /* Background safi na laini */
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+        }
+
+        /* 2. Kuboresha Muonekano wa Map Popups (Glassmorphism & Shadows) */
+        .ol-popup {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+            font-family: 'Inter', sans-serif !important;
+            padding: 16px !important;
+            min-width: 220px !important;
+            color: #334155 !important;
+        }
+
+        .ol-popup-closer {
+            color: #94a3b8 !important;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .ol-popup-closer:hover {
+            color: #ef4444 !important; /* Rangi nyekundu kistaarabu ukisogeza mouse */
+        }
+
+        /* 3. Kuboresha Map Control Buttons (Zoom, Layers, etc.) */
+        .ol-control > * {
+            background-color: #ffffff !important;
+            color: #1e293b !important; /* Slate-dark ya kisasa */
+            border-radius: 8px !important; /* Kona za kisasa za mviringo */
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important; /* Kivuli cha chini kidogo */
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 600 !important;
+            transition: all 0.2s ease-in-out !important;
+        }
+
+        /* Hover & Focus Effects za Button */
+        .ol-control > *:focus, .ol-control > *:hover {
+            background-color: #2563eb !important; /* Bluu ya ki-digitali */
+            color: #ffffff !important;
+            transform: scale(1.05); /* Zoom kidogo ya kuvutia */
+        } 
+
+        .ol-control {
+            background-color: transparent !important;
+            padding: 6px !important;
+        }
+
+        /* 4. Kuboresha Layer Switcher na Attribution Links */
+        .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder {
+            color: #94a3b8 !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        .search-layer-input-search, .gcd-gl-input {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 8px !important;
+            padding: 10px 14px !important;
+            font-family: 'Inter', sans-serif !important;
+            color: #1e293b !important;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+        }
+        </style>
+
+        <title>TRIAL 2 PRESENTATION</title>
+    </head>
+    <body>
+        <div id="map">
+            <div id="popup" class="ol-popup">
+                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <div id="popup-content"></div>
+            </div>
+        </div>
+        
+        <!-- Scripts zote za QGIS na OpenLayers -->
+        <script src="resources/qgis2web_expressions.js"></script>
+        <script src="resources/proj4.js"></script>
+        <script>proj4.defs('EPSG:32737','+proj=utm +zone=37 +south +datum=WGS84 +units=m +no_defs');</script>
+        <script src="./resources/functions.js"></script>
+        <script src="./resources/ol.js"></script>
+        <script src="./resources/ol-layerswitcher.js"></script>
+        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+        <script src="resources/olms.js"></script>
+        
+        <!-- Tabaka (Layers) za Fiber na Vifaa vya Mtandao -->
+        <script src="layers/FDMFIBRE12FO_1.js"></script>
+        <script src="layers/FDMFIBRE24FO_2.js"></script>
+        <script src="layers/FDMFIBRE48FO_3.js"></script>
+        <script src="layers/FDMFIBRE96FO_4.js"></script>
+        <script src="layers/FDMFIBRE144FO_5.js"></script>
+        <script src="layers/FDT_6.js"></script>
+        <script src="layers/FATOUTDOORS_7.js"></script>
+        <script src="layers/FATINDOORS_8.js"></script>
+        <script src="layers/FibreCable_9.js"></script>
+        <script src="layers/GPSONFATINFLUENCE_10.js"></script>
+        <script src="layers/GPSONSPLICECLOSURE_11.js"></script>
+        <script src="layers/Boundary_12.js"></script>
+        <script src="layers/POLES_13.js"></script>
+        <script src="layers/FATOUTDOORINFORMATION_14.js"></script>
+        <script src="layers/CLOSUREINFORMATION_15.js"></script>
+        <script src="layers/SDU_16.js"></script>
+        <script src="layers/COMMERCIAL_17.js"></script>
+        
+        <!-- Staili (Styles) za Kila Tabaka -->
+        <script src="styles/FDMFIBRE12FO_1_style.js"></script>
+        <script src="styles/FDMFIBRE24FO_2_style.js"></script>
+        <script src="styles/FDMFIBRE48FO_3_style.js"></script>
+        <script src="styles/FDMFIBRE96FO_4_style.js"></script>
+        <script src="styles/FDMFIBRE144FO_5_style.js"></script>
+        <script src="styles/FDT_6_style.js"></script>
+        <script src="styles/FATOUTDOORS_7_style.js"></script>
+        <script src="styles/FATINDOORS_8_style.js"></script>
+        <script src="styles/FibreCable_9_style.js"></script>
+        <script src="styles/GPSONFATINFLUENCE_10_style.js"></script>
+        <script src="styles/GPSONSPLICECLOSURE_11_style.js"></script>
+        <script src="styles/Boundary_12_style.js"></script>
+        <script src="styles/POLES_13_style.js"></script>
+        <script src="styles/FATOUTDOORINFORMATION_14_style.js"></script>
+        <script src="styles/CLOSUREINFORMATION_15_style.js"></script>
+        <script src="styles/SDU_16_style.js"></script>
+        <script src="styles/COMMERCIAL_17_style.js"></script>
+        
+        <!-- Faili Kuu la Layers na Programu ya qgis2web -->
+        <script src="./layers/layers.js" type="text/javascript"></script> 
+        <script src="./resources/Autolinker.min.js"></script>
+        <script src="./resources/qgis2web.js"></script>        
+    </body>
+</html>

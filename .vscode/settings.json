@@ -1,0 +1,6 @@
+{
+    "editor.renderControlCharacters": true,
+    "editor.unicodeHighlight.includeComments": false,
+    "editor.unicodeHighlight.includeStrings": "inUntrustedWorkspace",
+    "chat.agent.sandbox.enabled": "on"
+}
